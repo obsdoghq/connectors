@@ -8,8 +8,9 @@ https://developers.openai.com/apps-sdk/deploy/connect-chatgpt/
 https://developers.openai.com/plugins/guides/optimize-metadata
 
 ## Claude and Claude Code
-Add a custom connector with the URL in Claude settings. In Claude Code use the generated private .mcp.json in a trusted project or run claude mcp add --transport http obsdog "$OBSDOG_MCP_URL" and authenticate via /mcp. From the source root run /plugin marketplace add . then /plugin install obsdog@obsdog-connectors. Verify /obsdog:find.
-https://code.claude.com/docs/en/mcp
+**Claude web.** For a pre-registered public client, confirm that the operator assigned this connection a client ID with the exact callback `https://claude.ai/api/mcp/auth_callback`. If the custom connector offers manual OAuth settings, supply the issued ID and leave the optional secret empty. Stop if a secret is required or no registration exists. A successful custom connection still needs a separate [directory compatibility check](review.md#claude).
+
+**Claude Code.** Install skills from this repository with `/plugin marketplace add .` then `/plugin install obsdog@obsdog-connectors`. Check `/obsdog:find` and ensure an authorized connection is available. The generated private `.mcp.json` describes transport only. Claude Code normally redirects to `http://localhost:PORT/callback`. A fixed port alone cannot make that URL match an IP-literal callback or the Claude web callback. Use an existing compatible connection or wait for a supported client profile. Never broaden the server's redirect allowlist to make this example work. [Claude Code callback behavior](https://code.claude.com/docs/en/mcp#use-a-fixed-oauth-callback-port)
 
 ## Grok Bot and Grok Build
 Create a remote Streamable HTTP connector with OAuth in Grok Bot. Attach it to the intended Bot. Supply the guide through Bot instructions or supported plugin skills. Generic MCP prompts are not exposed. Check tool and skill events in developer logs. The .cursor-plugin catalog targets Grok Build separately. Verify discovery there independently.

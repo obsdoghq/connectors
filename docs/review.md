@@ -42,7 +42,20 @@ Inspect **obsdog-openai-candidate.zip** for root mcp.json and OAuth mode provide
 
 ## Claude
 
-Submit the hosted OAuth server through [Manage directory](https://claude.ai/directory/manage). Verify each tool title, read or destructive annotations and actual consent scope. Check that a fresh Claude conversation can find the decision and respects read-only scope. Confirm the permanent slug before publication. The Claude Code skill archive is a separate install. [Submission checklist](https://claude.com/docs/connectors/building/submission)
+**Preflight before opening a draft.** A pre-registered public client with PKCE does not by itself establish directory compatibility. For a single hosted URL, verify one path in the [authentication reference](https://claude.com/docs/connectors/building/authentication):
+
+| Method | Evidence to obtain |
+| --- | --- |
+| Public-client CIMD | Issuer metadata advertises `client_id_metadata_document_supported: true` and `none` in `token_endpoint_auth_methods_supported`. Confirm the server actually handles a fresh Claude authorization. |
+| DCR | An advertised registration endpoint and a successful host registration. |
+| Anthropic-held credentials | A separately provisioned confidential client and exact Claude web callback. A public client ID alone is insufficient. |
+| Customer-supplied credentials | Customers can create their own clients and read setup instructions. A public client can omit an optional secret. An operator-only allowlist does not meet the self-service prerequisite. |
+
+For the pre-registered public profile, assess public-client CIMD first if self-service registration is unavailable. Implementing it would require a separate server contract review. Do not change advertised capabilities alone.
+
+Use local, sanitized exports only. From the repository root, run `python3 claude_check.py ../issuer.json ../tools.json` with issuer metadata and one complete MCP `tools/list` result (or JSON-RPC response). Keep exports outside Git. The command checks only the two automatic registration signals and required tool fields. Exit 1 means manual review or missing evidence. Exit 0 still requires checking the truth of the annotations, authorization, and actual tool calls. No network request is made.
+
+Once the route is verified, submit the hosted OAuth server through [Manage directory](https://claude.ai/directory/manage). Verify each tool title, read or destructive annotations and actual consent scope. Check that a fresh Claude conversation can find the decision and respects read-only scope. Confirm the permanent slug before publication. The Claude Code skill archive is a separate install. [Submission checklist](https://claude.com/docs/connectors/building/submission)
 
 ## Grok
 
