@@ -1,0 +1,15 @@
+{
+  "description": "Search prior project decisions, team conventions and known fixes in ObsDog. Save corrections and handoffs with permission.",
+  "ko": "이전에 내린 결정과 그 이유, 팀 규칙, 해결한 오류를 ObsDog에서 찾습니다. 허용된 범위에서 변경 사항과 다음 작업을 기존 문서에 반영합니다.",
+  "tools": {
+    "search": "Find prior choices, project terms, preferences and known fixes across selected readable Spaces. Returns IDs for fetch.",
+    "fetch": "Open a specific search result at its captured revision for source verification.",
+    "obsdog_search": "Find decisions, handoffs and known issues in one authorized Space by keyword or error identifier.",
+    "obsdog_document_create": "Record an authorized new subject with no matching note.",
+    "obsdog_block_update": "Correct an existing fact in a specific revision of one note.",
+    "obsdog_document_append": "Add distinct evidence to an existing subject at a known revision."
+  },
+  "slug": "obsdog",
+  "displayName": "ObsDog",
+  "logo": "plugins/obsdog/assets/icon.png"
+}

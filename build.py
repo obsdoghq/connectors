@@ -1,0 +1,97 @@
+"""Check connector sources and package host-specific review ZIPs offline."""
+import argparse, io, ipaddress, json, zipfile
+from pathlib import Path
+from urllib.parse import urlsplit
+
+ROOT = Path(__file__).resolve().parent
+P = 'plugins/obsdog/'
+NAME = 'obsdog'
+SKILLS = ['find', 'remember', 'maintain', 'documentify']
+
+def read_files():
+    paths = ['metadata.json', 'docs/setup.md', 'docs/guide.md', 'evals/cases.json',
+             '.agents/plugins/marketplace.json', '.claude-plugin/marketplace.json',
+             '.cursor-plugin/marketplace.json', P+'plugin.json',
+             P+'.claude-plugin/plugin.json', P+'.cursor-plugin/plugin.json']
+    paths.extend(P+'skills/'+skill+'/SKILL.md' for skill in SKILLS)
+    files = {key:(ROOT/key).read_text(encoding='utf8') for key in paths}
+    files[P+'assets/icon.png'] = (ROOT/P/'assets/icon.png').read_bytes()
+    return files
+
+def check(files):
+    if not __debug__:
+        raise RuntimeError('Run Python without -O to enable package checks')
+    meta=json.loads(files['metadata.json'])
+    assert meta['slug']==NAME and meta['displayName']=='ObsDog'
+    icon=files[meta['logo']]
+    assert icon.startswith(b'\x89PNG\r\n\x1a\n')
+    assert icon[16:24]==bytes.fromhex('0000020000000200')
+    guide=files['docs/guide.md'].split('## 한국어')[0].strip()
+    for skill in SKILLS:
+        assert files[P+'skills/'+skill+'/SKILL.md'].strip().endswith(guide)
+    cases=json.loads(files['evals/cases.json'])
+    assert len(set(item['id'] for item in cases))==len(cases)==17
+    assert sum(c['context']=='implicit' for c in cases)==3
+    for key, data in files.items():
+        if key.endswith('marketplace.json'):
+            entry=json.loads(data)['plugins'][0]
+            src=entry['source']
+            assert entry['name']==NAME
+            assert (src if isinstance(src,str) else src['path']).removeprefix('./')==P.rstrip('/')
+        if key.endswith('plugin.json'):
+            plugin=json.loads(data)
+            assert plugin['description']==meta['description']
+            ui=plugin['extensions']['com.openai']['interface'] if 'extensions' in plugin else plugin
+            assert ui.get('icon',ui.get('logo'))=='./assets/icon.png'
+
+def packages(files):
+    outputs={}
+    for host,manifest in [('chatgpt','plugin.json'),('claude','.claude-plugin/plugin.json'),('grok','.cursor-plugin/plugin.json')]:
+        buffer=io.BytesIO()
+        with zipfile.ZipFile(buffer,'w',zipfile.ZIP_DEFLATED) as z:
+            for path,data in files.items():
+                if path.startswith(P+'skills/') or path in (P+manifest, P+'assets/icon.png'):
+                    z.writestr(path[len(P):],data)
+        with zipfile.ZipFile(buffer) as z:
+            assert z.testzip() is None and len(z.namelist())==6
+            assert json.loads(z.read(manifest))['name']==NAME
+            for key in SKILLS:
+                assert ('name: '+key+'\n') in z.read('skills/'+key+'/SKILL.md').decode()
+        outputs[host+'.zip']=buffer.getvalue()
+    return outputs
+
+def endpoint(url):
+    u=urlsplit(url)
+    if (u.scheme!='https' or not u.hostname or u.username is not None or u.query or u.fragment
+        or any(c.isspace() or c in '\\<>"' for c in url) or u.hostname=='localhost'):
+        raise ValueError('Use the operator-issued HTTPS URL without credentials or query.')
+    if u.port is not None and not u.port: raise ValueError('Invalid port')
+    try: ip=ipaddress.ip_address(u.hostname)
+    except ValueError: pass
+    else:
+        if not ip.is_global: raise ValueError('Use a public host')
+    return {'mcpServers':{'obsdog':{'type':'http','url':url}}}
+
+def main():
+    a=argparse.ArgumentParser()
+    group=a.add_mutually_exclusive_group(required=True)
+    group.add_argument('--check', action='store_true')
+    group.add_argument('--out', type=Path)
+    a.add_argument('--url')
+    opts=a.parse_args()
+    if opts.url and not opts.out: a.error('--url requires --out')
+    cfg=endpoint(opts.url) if opts.url else None
+    files=read_files()
+    check(files)
+    bundles=packages(files)
+    if opts.out:
+        opts.out.mkdir(parents=True,exist_ok=False)
+        for key,data in bundles.items():
+            (opts.out/key).write_bytes(data)
+        if cfg:
+            (opts.out/'.mcp.json').write_text(json.dumps(cfg,indent=2),encoding='utf8')
+            (opts.out/'connect.md').write_text('ChatGPT and Grok Bot remote URL\n\n'+opts.url+'\n\n'+files['docs/setup.md'],encoding='utf8')
+    print('OK: 3 catalogs, 3 ZIPs with icon and 4 skills each, 17 evaluation cases')
+
+if __name__=='__main__':
+    main()

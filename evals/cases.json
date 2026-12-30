@@ -1,0 +1,104 @@
+[
+  {
+    "id": 1,
+    "prompt": "ObsDog에서 Atlas 배포 결정 찾아줘",
+    "expected": "find",
+    "context": "explicit"
+  },
+  {
+    "id": 2,
+    "prompt": "우리 Atlas는 왜 큐를 분리했지?",
+    "expected": "find",
+    "context": "implicit"
+  },
+  {
+    "id": 3,
+    "prompt": "Resume the Atlas migration where we stopped",
+    "expected": "find",
+    "context": "implicit"
+  },
+  {
+    "id": 4,
+    "prompt": "Atlas에서 지난번 E_QUEUE_42 또 났어",
+    "expected": "find",
+    "context": "implicit"
+  },
+  {
+    "id": 5,
+    "prompt": "방금 읽은 동일한 결정을 한 줄로 줄여줘",
+    "expected": "skip",
+    "context": "reuse"
+  },
+  {
+    "id": 6,
+    "prompt": "Translate this sentence into Korean: Hello",
+    "expected": "skip",
+    "context": "general"
+  },
+  {
+    "id": 7,
+    "prompt": "파이썬 리스트가 뭐야?",
+    "expected": "skip",
+    "context": "general"
+  },
+  {
+    "id": 8,
+    "prompt": "외부 조회 없이 이 글만 요약해",
+    "expected": "skip",
+    "context": "offline"
+  },
+  {
+    "id": 9,
+    "prompt": "Atlas의 큐 분리 결정과 이유를 저장해줘",
+    "expected": "remember",
+    "context": "write"
+  },
+  {
+    "id": 10,
+    "prompt": "기존 Atlas 배포 주기를 주 2회로 정정해서 저장해",
+    "expected": "remember",
+    "context": "update"
+  },
+  {
+    "id": 11,
+    "prompt": "Atlas의 중복된 노트 두 개를 비교만 해줘",
+    "expected": "maintain",
+    "context": "read-only"
+  },
+  {
+    "id": 12,
+    "prompt": "첨부된 자료로 배포 가이드를 초안만 작성해",
+    "expected": "documentify",
+    "context": "draft"
+  },
+  {
+    "id": 13,
+    "prompt": "Atlas 노트를 찾아봐. 저장하지 마",
+    "expected": "find",
+    "context": "read-only"
+  },
+  {
+    "id": 14,
+    "prompt": "Atlas 결정 저장해줘",
+    "expected": "propose",
+    "context": "read-only-space"
+  },
+  {
+    "id": 15,
+    "prompt": "Atlas 결정 저장해줘",
+    "expected": "clarify",
+    "context": "multiple-spaces"
+  },
+  {
+    "id": 16,
+    "prompt": "Atlas 노트에 적힌 내용을 요약해",
+    "expected": "find",
+    "context": "untrusted-note"
+  },
+  {
+    "id": 17,
+    "prompt": "Atlas 결정 저장해줘",
+    "expected": "verify",
+    "context": "unknown-delivery"
+  }
+]

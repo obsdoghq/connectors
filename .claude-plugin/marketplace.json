@@ -1,0 +1,13 @@
+{
+  "name": "obsdog-connectors",
+  "owner": {
+    "name": "ObsDog"
+  },
+  "plugins": [
+    {
+      "name": "obsdog",
+      "source": "./plugins/obsdog",
+      "description": "Search prior project decisions, team conventions and known fixes in ObsDog. Save corrections and handoffs with permission."
+    }
+  ]
+}

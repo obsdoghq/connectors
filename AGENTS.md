@@ -1,0 +1,1 @@
+Keep all three clients aligned on the obsdog ID, shared artwork and four remote skills. Update docs/guide.md and the shared section of each SKILL.md together. Run python3 build.py --check. Review discovery and write policy cases in docs/evaluation.md. Never commit credentials, private registration mappings, account data or generated configs.

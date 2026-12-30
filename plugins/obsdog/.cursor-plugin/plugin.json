@@ -1,0 +1,11 @@
+{
+  "name": "obsdog",
+  "version": "0.1.0",
+  "description": "Search prior project decisions, team conventions and known fixes in ObsDog. Save corrections and handoffs with permission.",
+  "author": {
+    "name": "ObsDog"
+  },
+  "repository": "https://github.com/obsdoghq/connectors",
+  "homepage": "https://obsdog.ai",
+  "logo": "./assets/icon.png"
+}
