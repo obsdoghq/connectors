@@ -10,13 +10,21 @@
     "com.openai": {
       "interface": {
         "displayName": "ObsDog",
-        "shortDescription": "Find past decisions, fixes and project context",
+        "shortDescription": "Recall decisions and fixes",
         "logo": "./assets/icon.png",
         "composerIcon": "./assets/icon.png",
-        "longDescription": "Search prior project decisions, team conventions and known fixes in ObsDog. Save corrections and handoffs with permission.",
+        "longDescription": "Find out why a project changed, resume unfinished work, or look up a fix that worked before. ObsDog searches notes in the Spaces you connect and opens sources for review. With write access and your authorization, it can update an existing note or record a decision. Results depend on your saved notes and access permissions.",
         "developerName": "ObsDog",
         "category": "Productivity",
-        "websiteURL": "https://obsdog.ai"
+        "websiteURL": "https://obsdog.ai",
+        "supportURL": "https://github.com/obsdoghq/connectors/blob/main/docs/support.md",
+        "privacyPolicyURL": "https://obsdog.ai/privacy/",
+        "termsOfServiceURL": "https://obsdog.ai/terms/",
+        "defaultPrompt": [
+          "Why did we choose this project architecture?",
+          "Find our latest handoff and summarize what remains.",
+          "Look up the previous fix for this error."
+        ]
       }
     }
   },

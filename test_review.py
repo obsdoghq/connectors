@@ -1,5 +1,6 @@
 """Offline regression tests. These do not exercise a live AI host."""
 import unittest
+from pathlib import Path
 from build import read_files, packages, openai_candidate
 from evals.score import score
 import io
@@ -36,3 +37,27 @@ class ReviewTests(unittest.TestCase):
             try: score(cases,invalid)
             except ValueError: continue
             raise AssertionError()
+
+    def test_directory_fields_in_connected_candidate(self):
+        files = read_files()
+        base = packages(files)['chatgpt.zip']
+        with zipfile.ZipFile(io.BytesIO(base)) as z:
+            self.assertNotIn('review', json.loads(z.read('plugin.json'))['extensions']['com.openai'])
+        candidate = openai_candidate(base, 'https://example.org/mcp', 'https://example.org/auth',
+                                     'https://example.org/token', 'example-client')
+        with zipfile.ZipFile(io.BytesIO(candidate)) as z:
+            self.assertEqual(len(set(z.namelist())), len(z.namelist()))
+            ext = json.loads(z.read('plugin.json'))['extensions']['com.openai']
+            ui = ext['interface']
+            self.assertLessEqual(len(ui['shortDescription']), 30)
+            for field in ('websiteURL', 'supportURL', 'privacyPolicyURL', 'termsOfServiceURL'):
+                self.assertTrue(ui[field].startswith('https://'))
+            self.assertTrue(ext['publication']['release_notes'])
+            cases = ext['review']['test_cases']
+            self.assertEqual([len(cases[k]) for k in ('positive', 'negative')], [5, 3])
+            prompts = {c['prompt'] for group in cases.values() for c in group}
+            self.assertEqual(len(prompts), 8)
+            for prompt in prompts:
+                self.assertIn(prompt, (Path(__file__).parent/'docs/review.md').read_text(encoding='utf8'))
+            for case in cases['positive']:
+                self.assertTrue(case['expected_behavior'] and case['tools_triggered'])

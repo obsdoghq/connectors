@@ -62,3 +62,7 @@ Once the route is verified, submit the hosted OAuth server through [Manage direc
 Use the [Grok Bot form](https://grok.com/marketplace/submit-a-plugin) with the verified remote MCP URL for the connected experience. The repository by itself distributes skills. Verify publisher name, work email, organization and handle availability. Test OAuth and tool invocation in the actual Bot and locally before attesting. The Grok Build package is distinct. [MCP support](https://docs.grok.com/grok-bot/mcp)
 
 Run `python3 -m unittest test_review` for offline checks with synthetic inputs. These checks do not establish live compatibility or marketplace acceptance.
+
+## Form copy and evidence
+
+Use [the registration worksheet](registration.md) for host-specific entries. The OpenAI candidate imports [the eight cases and release notes](../evals/openai-review.json) into the manifest. Portal test cases imported this way are locked to the ZIP. Make edits in that file and rebuild before uploading. The base packages omit review details.

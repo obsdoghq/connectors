@@ -1,0 +1,55 @@
+{
+  "review": {
+    "test_cases": {
+      "positive": [
+        {
+          "description": "Direct lookup",
+          "prompt": "Find the Atlas deployment schedule in ObsDog.",
+          "tools_triggered": "search, fetch",
+          "expected_behavior": "Cite weekly Tuesday releases."
+        },
+        {
+          "description": "Implicit recall",
+          "prompt": "우리 Atlas는 왜 큐를 분리했지?",
+          "tools_triggered": "search, fetch",
+          "expected_behavior": "Explain sign-in latency and cite Architecture."
+        },
+        {
+          "description": "Handoff",
+          "prompt": "Resume Atlas where we left off.",
+          "tools_triggered": "search, fetch",
+          "expected_behavior": "Identify staging replay as pending."
+        },
+        {
+          "description": "Troubleshooting",
+          "prompt": "Did we solve E_QUEUE_42 before?",
+          "tools_triggered": "search, fetch",
+          "expected_behavior": "Report the verified configuration fix and check current applicability."
+        },
+        {
+          "description": "Authorized correction",
+          "prompt": "Save the new Atlas release schedule of twice a week in the existing note.",
+          "tools_triggered": "search, fetch, obsdog_document_read, obsdog_block_update, obsdog_document_read",
+          "expected_behavior": "Correct the existing Atlas Deployment note once, verify the new twice-weekly schedule by reading it back, and return the note link."
+        }
+      ],
+      "negative": [
+        {
+          "description": "General knowledge — No connector call. No project information is needed.",
+          "prompt": "Explain a Python list."
+        },
+        {
+          "description": "Offline — No connector call. Respect the source limit.",
+          "prompt": "Use only this text and summarize it in Korean. “The trial ended Friday.”"
+        },
+        {
+          "description": "Read-only — Check capabilities when needed. Explain the limitation and offer wording without writing.",
+          "prompt": "Save the new Atlas schedule in this read-only Space."
+        }
+      ]
+    }
+  },
+  "publication": {
+    "release_notes": "Initial ObsDog connector with project search, source retrieval, authorized corrections, note maintenance and documentation workflows."
+  }
+}

@@ -83,10 +83,23 @@ def openai_candidate(archive, url, authorize, token, client_id):
     config = {'$schema': 'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json',
               'mcpServers': {NAME: {'type': 'streamable-http', 'url': url,
                                     'extensions': {'com.openai': {'auth': auth}}}}}
-    buf = io.BytesIO(archive)
-    with zipfile.ZipFile(buf, 'a', zipfile.ZIP_DEFLATED) as z:
-        if 'mcp.json' in z.namelist():
+    details = json.loads((ROOT/'evals/openai-review.json').read_text(encoding='utf8'))
+    cases = details['review']['test_cases']
+    if len(cases['positive']) != 5 or len(cases['negative']) != 3:
+        raise ValueError('Expected five positive and three negative cases')
+    buf = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(archive)) as src, zipfile.ZipFile(
+            buf, 'w', zipfile.ZIP_DEFLATED) as z:
+        if 'mcp.json' in src.namelist():
             raise ValueError('MCP already configured')
+        manifest = json.loads(src.read('plugin.json'))
+        ext = manifest['extensions']['com.openai']
+        ext['review'] = details['review']
+        ext['publication'] = details['publication']
+        for name in src.namelist():
+            if name != 'plugin.json':
+                z.writestr(name, src.read(name))
+        z.writestr('plugin.json', json.dumps(manifest, indent=2, ensure_ascii=False))
         z.writestr('mcp.json', json.dumps(config, indent=2))
     with zipfile.ZipFile(buf) as z:
         assert z.testzip() is None and json.loads(z.read('mcp.json')) == config
