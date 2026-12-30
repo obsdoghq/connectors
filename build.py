@@ -72,18 +72,44 @@ def endpoint(url):
         if not ip.is_global: raise ValueError('Use a public host')
     return {'mcpServers':{'obsdog':{'type':'http','url':url}}}
 
+def openai_candidate(archive, url, authorize, token, client_id):
+    """Add only public registration metadata to a separate review artifact."""
+    for address in (url, authorize, token):
+        endpoint(address)
+    if not client_id or any(c.isspace() for c in client_id):
+        raise ValueError('Use the registered public client ID')
+    auth = {'type': 'oauth', 'authorizationUrl': authorize, 'tokenUrl': token,
+            'client': {'mode': 'provided', 'clientId': client_id}}
+    config = {'$schema': 'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json',
+              'mcpServers': {NAME: {'type': 'streamable-http', 'url': url,
+                                    'extensions': {'com.openai': {'auth': auth}}}}}
+    buf = io.BytesIO(archive)
+    with zipfile.ZipFile(buf, 'a', zipfile.ZIP_DEFLATED) as z:
+        if 'mcp.json' in z.namelist():
+            raise ValueError('MCP already configured')
+        z.writestr('mcp.json', json.dumps(config, indent=2))
+    with zipfile.ZipFile(buf) as z:
+        assert z.testzip() is None and json.loads(z.read('mcp.json')) == config
+    return buf.getvalue()
+
+
 def main():
     a=argparse.ArgumentParser()
     group=a.add_mutually_exclusive_group(required=True)
     group.add_argument('--check', action='store_true')
     group.add_argument('--out', type=Path)
     a.add_argument('--url')
+    a.add_argument('--openai', nargs=3, metavar=('AUTHORIZE_URL','TOKEN_URL','PUBLIC_CLIENT_ID'))
     opts=a.parse_args()
+    if opts.openai and not opts.url: a.error('--openai requires --url and --out')
     if opts.url and not opts.out: a.error('--url requires --out')
     cfg=endpoint(opts.url) if opts.url else None
     files=read_files()
     check(files)
     bundles=packages(files)
+    if opts.openai:
+        bundles['obsdog-openai-candidate.zip']=openai_candidate(
+            bundles['chatgpt.zip'], opts.url, *opts.openai)
     if opts.out:
         opts.out.mkdir(parents=True,exist_ok=False)
         for key,data in bundles.items():
@@ -91,7 +117,7 @@ def main():
         if cfg:
             (opts.out/'.mcp.json').write_text(json.dumps(cfg,indent=2),encoding='utf8')
             (opts.out/'connect.md').write_text('ChatGPT and Grok Bot remote URL\n\n'+opts.url+'\n\n'+files['docs/setup.md'],encoding='utf8')
-    print('OK: 3 catalogs, 3 ZIPs with icon and 4 skills each, 17 evaluation cases')
+    print('OK: 3 catalogs, 3 base ZIPs with icon and 4 skills each, 17 evaluation cases')
 
 if __name__=='__main__':
     main()

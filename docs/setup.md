@@ -17,4 +17,4 @@ https://docs.grok.com/grok-bot/mcp
 https://docs.grok.com/build/agents-window/reference/plugins
 
 ## Before publishing
-Verify the service URL, OAuth client registration and redirects, scope restrictions, revocation, support contact, privacy policy, branding and license. Test a fresh install, reconnect and removal per host. Review each directory's current submission format separately. Keep private app mappings outside Git. No public submission ZIP is produced here.
+Verify the service URL, OAuth client registration and redirects, scope restrictions, revocation, support contact, privacy policy, branding and license. Test a fresh install, reconnect and removal per host. Review each directory's current submission format separately. Keep private app mappings outside Git. The base archives contain skills only. The [review kit](review.md) explains the separate OpenAI OAuth candidate build.

@@ -32,3 +32,5 @@ Use the [shared instructions](docs/guide.md) on hosts without plugin skills. Eac
 ## Verify and package
 
 Run `python3 build.py --check` with Python 3.10+ for offline checks. Run `python3 build.py --out ../review` to create three review ZIPs in a new directory. Add `--url "$OBSDOG_MCP_URL"` to generate a private Claude Code configuration and connection guide alongside the ZIPs. Keep this output outside Git. See [evaluation criteria](docs/evaluation.md).
+
+For a connected release, follow the [directory review kit](docs/review.md) and use the separate OAuth candidate build. Never upload the base skills ZIP as the first OpenAI submission.
