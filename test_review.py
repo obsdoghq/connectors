@@ -28,6 +28,26 @@ class ReviewTests(unittest.TestCase):
             except ValueError: continue
             raise AssertionError(idx)
 
+    def test_codex_format_matches_portal_package_contract(self):
+        base=packages(read_files())['chatgpt.zip']
+        candidate=openai_candidate(base,'https://example.org/mcp','https://example.org/auth',
+                                    'https://example.org/token','example-client',
+                                    issuer='https://example.org/issuer',output_format='codex')
+        with zipfile.ZipFile(io.BytesIO(candidate)) as z:
+            self.assertEqual(len(z.namelist()),7)
+            manifest=json.loads(z.read('.codex-plugin/plugin.json'))
+            self.assertEqual(manifest['skills'],'./skills/')
+            self.assertEqual(manifest['mcpServers'],'./.mcp.json')
+            self.assertEqual(len(manifest['interface']['capabilities']),3)
+            self.assertNotIn('interface',manifest['extensions']['com.openai'])
+            config=json.loads(z.read('.mcp.json'))
+            self.assertNotIn('$schema',config)
+            entry=config['mcpServers']['obsdog']
+            self.assertNotIn('type',entry)
+            auth=entry['extensions']['com.openai']['auth']
+            self.assertEqual(auth['baseScopes'],['knowledge:read'])
+            self.assertEqual(auth['client']['tokenEndpointAuthMethod'],'none')
+
     def test_synthetic_observations(self):
         fs = read_files()
         cases=json.loads(fs['evals/cases.json'])

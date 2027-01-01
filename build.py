@@ -72,7 +72,9 @@ def endpoint(url):
         if not ip.is_global: raise ValueError('Use a public host')
     return {'mcpServers':{'obsdog':{'type':'http','url':url}}}
 
-def openai_candidate(archive, url, authorize, token, client_id, issuer=None):
+def openai_candidate(archive, url, authorize, token, client_id, issuer=None, output_format="agent"):
+    if output_format not in ("agent", "codex"):
+        raise ValueError("Unsupported OpenAI package format")
     """Add only public registration metadata to a separate review artifact."""
     for address in (url, authorize, token):
         endpoint(address)
@@ -103,10 +105,20 @@ def openai_candidate(archive, url, authorize, token, client_id, issuer=None):
         for name in src.namelist():
             if name != 'plugin.json':
                 z.writestr(name, src.read(name))
-        z.writestr('plugin.json', json.dumps(manifest, indent=2, ensure_ascii=False))
-        z.writestr('mcp.json', json.dumps(config, indent=2))
+        manifest_name = 'plugin.json'
+        config_name = 'mcp.json'
+        if output_format == 'codex':
+            manifest_name = '.codex-plugin/plugin.json'
+            config_name = '.mcp.json'
+            interface = ext.pop('interface')
+            interface['capabilities'] = ['Search notes', 'Read notes', 'Record authorized decisions and corrections']
+            manifest.update(homepage=interface['websiteURL'], interface=interface, skills='./skills/', mcpServers='./.mcp.json')
+            config.pop('$schema')
+            config['mcpServers'][NAME].pop('type')
+        z.writestr(manifest_name, json.dumps(manifest, indent=2, ensure_ascii=False))
+        z.writestr(config_name, json.dumps(config, indent=2))
     with zipfile.ZipFile(buf) as z:
-        assert z.testzip() is None and json.loads(z.read('mcp.json')) == config
+        assert z.testzip() is None and json.loads(z.read(config_name)) == config
     return buf.getvalue()
 
 
@@ -116,6 +128,7 @@ def main():
     group.add_argument('--check', action='store_true')
     group.add_argument('--out', type=Path)
     a.add_argument('--url')
+    a.add_argument('--openai-format', choices=('agent','codex'), default='agent')
     a.add_argument('--openai-issuer', help='Exact OAuth issuer from public authorization-server metadata')
     a.add_argument('--openai', nargs=3, metavar=('AUTHORIZE_URL','TOKEN_URL','PUBLIC_CLIENT_ID'))
     opts=a.parse_args()
@@ -128,7 +141,7 @@ def main():
     bundles=packages(files)
     if opts.openai:
         bundles['obsdog-openai-candidate.zip']=openai_candidate(
-            bundles['chatgpt.zip'], opts.url, *opts.openai, issuer=opts.openai_issuer)
+            bundles['chatgpt.zip'], opts.url, *opts.openai, issuer=opts.openai_issuer, output_format=opts.openai_format)
     if opts.out:
         opts.out.mkdir(parents=True,exist_ok=False)
         for key,data in bundles.items():
