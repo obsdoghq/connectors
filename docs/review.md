@@ -36,10 +36,10 @@ Use [the first-submission rules](https://developers.openai.com/plugins/deploy/su
 ```sh
 python3 build.py --out ../review --url "$OBSDOG_MCP_URL" \
   --openai "$AUTHORIZE_URL" "$TOKEN_URL" "$OPENAI_PUBLIC_CLIENT_ID" \
-  --openai-issuer "$OAUTH_ISSUER"
+  --openai-issuer "$OAUTH_ISSUER" --openai-format codex
 ```
 
-Inspect **obsdog-openai-candidate.zip** for root mcp.json, OAuth mode provided, public-client `none` token authentication, canonical MCP resource URL, exact issuer and the required `knowledge:read` base scope (no extra default scopes). Verify the exact portal callback, domain challenge, server scan, reviewer account access and walkthrough video before submission. Keep the review account isolated and use the portal for private details.
+Inspect **obsdog-openai-candidate.zip** for `.codex-plugin/plugin.json` and root `.mcp.json` (Codex-compatible directory format), OAuth mode provided, public-client `none` token authentication, canonical MCP resource URL, exact issuer and the required `knowledge:read` base scope (no extra default scopes). For an Agent Plugins submission use `--openai-format agent` instead. Verify the exact portal callback, domain challenge, server scan, reviewer account access and walkthrough video before submission. Keep the review account isolated and use the portal for private details.
 
 ## Claude
 
