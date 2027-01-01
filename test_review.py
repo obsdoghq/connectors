@@ -12,9 +12,15 @@ class ReviewTests(unittest.TestCase):
     def test_candidate_and_rejected_inputs(self):
         bundles=packages(read_files())
         args=['https://example.org/mcp','https://example.org/auth','https://example.org/token','example-id']
-        candidate=openai_candidate(bundles['chatgpt.zip'],*args)
+        candidate=openai_candidate(bundles['chatgpt.zip'],*args,issuer='https://example.org/issuer')
         with zipfile.ZipFile(io.BytesIO(candidate)) as z:
-            assert len(z.namelist())==7 and json.loads(z.read('mcp.json'))['mcpServers']['obsdog']['extensions']['com.openai']['auth']['client']['clientId']=='example-id'
+            self.assertEqual(len(z.namelist()), 7)
+            auth=json.loads(z.read('mcp.json'))['mcpServers']['obsdog']['extensions']['com.openai']['auth']
+            self.assertEqual(auth['client'], {'mode':'provided','clientId':'example-id','tokenEndpointAuthMethod':'none'})
+            self.assertEqual(auth['resource'], args[0])
+            self.assertEqual(auth['baseScopes'], ['knowledge:read'])
+            self.assertEqual(auth['defaultScopes'], [])
+            self.assertEqual(auth['authorizationServerBase'], 'https://example.org/issuer')
         for idx,bad in enumerate(['http://example.org','https://example.org/?x=1','https://u:p@example.org','']):
             v=args[:]
             v[idx]=bad

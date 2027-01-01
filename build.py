@@ -72,14 +72,18 @@ def endpoint(url):
         if not ip.is_global: raise ValueError('Use a public host')
     return {'mcpServers':{'obsdog':{'type':'http','url':url}}}
 
-def openai_candidate(archive, url, authorize, token, client_id):
+def openai_candidate(archive, url, authorize, token, client_id, issuer=None):
     """Add only public registration metadata to a separate review artifact."""
     for address in (url, authorize, token):
         endpoint(address)
     if not client_id or any(c.isspace() for c in client_id):
         raise ValueError('Use the registered public client ID')
     auth = {'type': 'oauth', 'authorizationUrl': authorize, 'tokenUrl': token,
-            'client': {'mode': 'provided', 'clientId': client_id}}
+            'resource': url, 'baseScopes': ['knowledge:read'], 'defaultScopes': [],
+            'client': {'mode': 'provided', 'clientId': client_id, 'tokenEndpointAuthMethod': 'none'}}
+    if issuer is not None:
+        endpoint(issuer)
+        auth['authorizationServerBase'] = issuer
     config = {'$schema': 'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json',
               'mcpServers': {NAME: {'type': 'streamable-http', 'url': url,
                                     'extensions': {'com.openai': {'auth': auth}}}}}
@@ -112,8 +116,10 @@ def main():
     group.add_argument('--check', action='store_true')
     group.add_argument('--out', type=Path)
     a.add_argument('--url')
+    a.add_argument('--openai-issuer', help='Exact OAuth issuer from public authorization-server metadata')
     a.add_argument('--openai', nargs=3, metavar=('AUTHORIZE_URL','TOKEN_URL','PUBLIC_CLIENT_ID'))
     opts=a.parse_args()
+    if opts.openai_issuer and not opts.openai: a.error('--openai-issuer requires --openai')
     if opts.openai and not opts.url: a.error('--openai requires --url and --out')
     if opts.url and not opts.out: a.error('--url requires --out')
     cfg=endpoint(opts.url) if opts.url else None
@@ -122,7 +128,7 @@ def main():
     bundles=packages(files)
     if opts.openai:
         bundles['obsdog-openai-candidate.zip']=openai_candidate(
-            bundles['chatgpt.zip'], opts.url, *opts.openai)
+            bundles['chatgpt.zip'], opts.url, *opts.openai, issuer=opts.openai_issuer)
     if opts.out:
         opts.out.mkdir(parents=True,exist_ok=False)
         for key,data in bundles.items():
